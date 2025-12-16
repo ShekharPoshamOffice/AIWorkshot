@@ -4,6 +4,19 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Shekhar Posham - Portfolio</title>
+    <meta name="description" content="Portfolio of Shekhar Posham — software developer and technology enthusiast.">
+    <link rel="preconnect" href="https://images.unsplash.com" crossorigin>
+    <link rel="dns-prefetch" href="https://images.unsplash.com">
+    <script>
+        // Apply theme early to avoid flash of incorrect theme
+        (function () {
+            try {
+                document.documentElement.classList.add('js');
+                var t = localStorage.getItem('theme');
+                if (t === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+            } catch (e) {}
+        })();
+    </script>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -30,7 +43,7 @@
         <div class="container">
             <div class="hero-content">
                 <div class="profile-image-container">
-                    <img src="profile.jpg" alt="Shekhar Posham" class="profile-image" id="profileImg">
+                    <img src="profile.jpg" alt="Shekhar Posham" class="profile-image" id="profileImg" width="200" height="200" decoding="async" fetchpriority="high">
                     <div class="image-placeholder" id="imagePlaceholder">
                         <span>Add Profile Image</span>
                     </div>
@@ -47,7 +60,7 @@
     </section>
 
     <!-- About Section -->
-    <section id="about" class="about">
+    <section id="about" class="about reveal">
         <div class="container">
             <h2 class="section-title">About Me</h2>
             <div class="about-content">
@@ -81,7 +94,7 @@
     </section>
 
     <!-- Skills Section -->
-    <section id="skills" class="skills">
+    <section id="skills" class="skills reveal">
         <div class="container">
             <h2 class="section-title">Skills & Expertise</h2>
             <div class="skills-grid">
@@ -120,13 +133,13 @@
     </section>
 
     <!-- Featured Projects Section -->
-    <section id="projects" class="projects">
+    <section id="projects" class="projects reveal">
         <div class="container">
             <h2 class="section-title">Featured Projects</h2>
             <div class="projects-grid">
                 <div class="project-card">
                     <div class="project-image">
-                        <img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=800&h=600&fit=crop" alt="E-Commerce Platform" loading="lazy">
+                        <img src="https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=800&h=600&q=60" alt="E-Commerce Platform" loading="lazy" decoding="async" width="800" height="600" fetchpriority="low">
                     </div>
                     <div class="project-content">
                         <h3 class="project-title">E-Commerce Platform</h3>
@@ -147,7 +160,7 @@
 
                 <div class="project-card">
                     <div class="project-image">
-                        <img src="https://images.unsplash.com/photo-1611224923853-80b023f02d71?w=800&h=600&fit=crop" alt="Task Management System" loading="lazy">
+                        <img src="https://images.unsplash.com/photo-1611224923853-80b023f02d71?auto=format&fit=crop&w=800&h=600&q=60" alt="Task Management System" loading="lazy" decoding="async" width="800" height="600" fetchpriority="low">
                     </div>
                     <div class="project-content">
                         <h3 class="project-title">Task Management System</h3>
@@ -168,7 +181,7 @@
 
                 <div class="project-card">
                     <div class="project-image">
-                        <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=600&fit=crop" alt="Data Analytics Dashboard" loading="lazy">
+                        <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&h=600&q=60" alt="Data Analytics Dashboard" loading="lazy" decoding="async" width="800" height="600" fetchpriority="low">
                     </div>
                     <div class="project-content">
                         <h3 class="project-title">Data Analytics Dashboard</h3>
@@ -191,7 +204,7 @@
     </section>
 
     <!-- Contact Section -->
-    <section id="contact" class="contact">
+    <section id="contact" class="contact reveal">
         <div class="container">
             <h2 class="section-title">Get In Touch</h2>
             <div class="contact-content">
@@ -233,7 +246,7 @@
         </div>
     </footer>
 
-    <script src="script.js"></script>
+    <script src="script.js" defer></script>
 </body>
 </html>
 

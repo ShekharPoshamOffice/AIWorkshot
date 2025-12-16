@@ -4,7 +4,7 @@ function initDarkMode() {
     const htmlElement = document.documentElement;
     
     // Check for saved theme preference or default to light mode
-    const currentTheme = localStorage.getItem('theme') || 'light';
+    const currentTheme = localStorage.getItem('theme') || htmlElement.getAttribute('data-theme') || 'light';
     
     // Apply the saved theme
     if (currentTheme === 'dark') {
@@ -15,12 +15,14 @@ function initDarkMode() {
     
     // Toggle dark mode
     if (darkModeToggle) {
+        darkModeToggle.setAttribute('aria-pressed', htmlElement.getAttribute('data-theme') === 'dark' ? 'true' : 'false');
         darkModeToggle.addEventListener('click', function() {
             const currentTheme = htmlElement.getAttribute('data-theme');
             const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
             
             htmlElement.setAttribute('data-theme', newTheme);
             localStorage.setItem('theme', newTheme);
+            darkModeToggle.setAttribute('aria-pressed', newTheme === 'dark' ? 'true' : 'false');
             
             // Add animation effect
             darkModeToggle.style.transform = 'scale(0.95)';
@@ -39,22 +41,26 @@ document.addEventListener('DOMContentLoaded', function() {
     const profileImg = document.getElementById('profileImg');
     const imagePlaceholder = document.getElementById('imagePlaceholder');
     
-    profileImg.onerror = function() {
-        this.style.display = 'none';
-        if (imagePlaceholder) {
-            imagePlaceholder.style.display = 'flex';
+    if (profileImg) {
+        profileImg.onerror = function() {
+            this.style.display = 'none';
+            if (imagePlaceholder) imagePlaceholder.style.display = 'flex';
+        };
+        
+        profileImg.onload = function() {
+            this.style.display = 'block';
+            if (imagePlaceholder) imagePlaceholder.style.display = 'none';
+        };
+
+        // Handle cached/instant-load images reliably
+        if (profileImg.complete) {
+            if (profileImg.naturalWidth > 0) {
+                profileImg.onload();
+            } else {
+                profileImg.onerror();
+            }
         }
-    };
-    
-    profileImg.onload = function() {
-        this.style.display = 'block';
-        if (imagePlaceholder) {
-            imagePlaceholder.style.display = 'none';
-        }
-    };
-    
-    // Try to load the image
-    profileImg.src = 'profile.jpg';
+    }
 
     // Contact Button Click Event
     const contactBtn = document.getElementById('contactBtn');
@@ -119,20 +125,26 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     // Add scroll effect to navbar
-    let lastScroll = 0;
     const navbar = document.querySelector('.navbar');
-    
-    window.addEventListener('scroll', function() {
-        const currentScroll = window.pageYOffset;
-        
-        if (currentScroll > 100) {
-            navbar.style.boxShadow = '0 4px 6px -1px rgba(0, 0, 0, 0.2)';
-        } else {
-            navbar.style.boxShadow = '0 4px 6px -1px rgba(0, 0, 0, 0.1)';
-        }
-        
-        lastScroll = currentScroll;
-    });
+    if (navbar) {
+        let isScrolled = false;
+        let ticking = false;
+        const updateNavbarShadow = () => {
+            const nextIsScrolled = window.scrollY > 100;
+            if (nextIsScrolled !== isScrolled) {
+                isScrolled = nextIsScrolled;
+                navbar.classList.toggle('is-scrolled', isScrolled);
+            }
+            ticking = false;
+        };
+        window.addEventListener('scroll', () => {
+            if (!ticking) {
+                ticking = true;
+                requestAnimationFrame(updateNavbarShadow);
+            }
+        }, { passive: true });
+        updateNavbarShadow();
+    }
 
     // Add animation on scroll
     const observerOptions = {
@@ -143,20 +155,15 @@ document.addEventListener('DOMContentLoaded', function() {
     const observer = new IntersectionObserver(function(entries) {
         entries.forEach(entry => {
             if (entry.isIntersecting) {
-                entry.target.style.opacity = '1';
-                entry.target.style.transform = 'translateY(0)';
+                entry.target.classList.add('is-visible');
+                observer.unobserve(entry.target);
             }
         });
     }, observerOptions);
 
     // Observe sections for animation
-    const sections = document.querySelectorAll('section');
-    sections.forEach(section => {
-        section.style.opacity = '0';
-        section.style.transform = 'translateY(20px)';
-        section.style.transition = 'opacity 0.6s ease-out, transform 0.6s ease-out';
-        observer.observe(section);
-    });
+    const sections = document.querySelectorAll('.reveal');
+    sections.forEach(section => observer.observe(section));
 });
 
 // Project Details Function
@@ -178,38 +185,20 @@ function showProjectDetails(projectNumber) {
 
 // Add button click animation
 document.addEventListener('click', function(e) {
-    if (e.target.classList.contains('btn')) {
-        // Create ripple effect
-        const ripple = document.createElement('span');
-        ripple.style.position = 'absolute';
-        ripple.style.borderRadius = '50%';
-        ripple.style.background = 'rgba(255, 255, 255, 0.6)';
-        ripple.style.width = '10px';
-        ripple.style.height = '10px';
-        ripple.style.transform = 'scale(0)';
-        ripple.style.animation = 'ripple 0.6s ease-out';
-        ripple.style.left = e.offsetX + 'px';
-        ripple.style.top = e.offsetY + 'px';
-        
-        e.target.style.position = 'relative';
-        e.target.style.overflow = 'hidden';
-        e.target.appendChild(ripple);
-        
-        setTimeout(() => {
-            ripple.remove();
-        }, 600);
-    }
-});
+    const btn = e.target.closest && e.target.closest('.btn');
+    if (!btn) return;
 
-// Add CSS animation for ripple effect
-const style = document.createElement('style');
-style.textContent = `
-    @keyframes ripple {
-        to {
-            transform: scale(4);
-            opacity: 0;
-        }
-    }
-`;
-document.head.appendChild(style);
+    // Create ripple effect (CSS-driven; minimal inline work)
+    const ripple = document.createElement('span');
+    ripple.className = 'ripple';
+
+    const rect = btn.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    ripple.style.left = x + 'px';
+    ripple.style.top = y + 'px';
+
+    btn.appendChild(ripple);
+    ripple.addEventListener('animationend', () => ripple.remove());
+});
 
